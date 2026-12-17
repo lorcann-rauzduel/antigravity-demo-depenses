@@ -1,0 +1,91 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    name: Vérifier et construire le site
+    runs-on: ubuntu-latest
+
+    steps:
+      # Récupère le code source du dépôt.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Installe pnpm pour gérer les dépendances de tools/site-check.
+      - name: Installer pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      # Configure Node.js et active le cache des dépendances pnpm.
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: tools/site-check/pnpm-lock.yaml
+
+      # Installe les dépendances exactes du serveur tools/site-check.
+      - name: Installer les dépendances de site-check
+        working-directory: tools/site-check
+        run: pnpm install --frozen-lockfile
+
+      # Vérifie le typage TypeScript de tools/site-check.
+      - name: Vérifier les types (typecheck)
+        working-directory: tools/site-check
+        run: pnpm run typecheck
+
+      # Exécute la suite de tests de tools/site-check.
+      - name: Lancer les tests
+        working-directory: tools/site-check
+        run: pnpm run test
+
+      # Construit _site avec les pages HTML et version.json contenant le commit.
+      - name: Construire _site
+        run: |
+          mkdir -p _site
+          cp index.html aide.html _site/
+          printf '{"commit":"%s"}\n' "$GITHUB_SHA" > _site/version.json
+
+      # Empaquette _site comme artefact GitHub Pages (uniquement sur main).
+      - name: Préparer l'artefact GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Déployer sur GitHub Pages
+    needs: verify-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # Vérifie la configuration GitHub Pages du dépôt.
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      # Publie l'artefact _site sur GitHub Pages.
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
