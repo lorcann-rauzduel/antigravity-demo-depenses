@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aide — Partage de dépenses</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f6;
+      --border: #dfe3ea;
+      --text: #1b2230;
+      --text-muted: #5b667a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --positive: #15803d;
+      --positive-bg: #f0fdf4;
+      --negative: #b91c1c;
+      --negative-bg: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-secondary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .help-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .step-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .step-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .step-box p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .info-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    .info-list li::marker {
+      color: var(--primary);
+    }
+
+    .pill-list {
+      list-style: none;
+      margin: 8px 0 4px;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+
+    .balance-pos {
+      color: var(--positive);
+      background: var(--positive-bg);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .balance-neg {
+      color: var(--negative);
+      background: var(--negative-bg);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    .page-footer {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    @media (max-width: 780px) {
+      .card {
+        padding: 18px 16px;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Aide — Partage de dépenses</h1>
+        <p class="subtitle">Mode d'emploi simple pour suivre vos dépenses de groupe et équilibrer les comptes.</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn-secondary">← Retour aux dépenses</a>
+      </div>
+    </header>
+
+    <main class="help-stack">
+      <section class="card" aria-labelledby="quickstart-heading">
+        <h2 id="quickstart-heading">
+          <span class="step-badge" aria-hidden="true">1</span>
+          Démarrer rapidement
+        </h2>
+        <p>En trois étapes, l'application calcule automatiquement qui doit rembourser qui :</p>
+        <div class="steps-grid">
+          <div class="step-box">
+            <strong>1. Ajouter les participants</strong>
+            <p>Saisissez le prénom de chaque personne du groupe dans la carte <em>Participants</em> (sans doublon).</p>
+          </div>
+          <div class="step-box">
+            <strong>2. Saisir les dépenses</strong>
+            <p>Renseignez chaque dépense au fil de l'eau : intitulé, montant, catégorie, payeur et personnes concernées.</p>
+          </div>
+          <div class="step-box">
+            <strong>3. Consulter les remboursements</strong>
+            <p>Les totaux, les soldes individuels et les virements à effectuer se mettent à jour instantanément.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="expense-heading">
+        <h2 id="expense-heading">
+          <span class="step-badge" aria-hidden="true">2</span>
+          Ajouter une dépense et choisir une catégorie
+        </h2>
+        <ul class="info-list">
+          <li>
+            <strong>Intitulé :</strong> donnez un nom court et clair à la dépense (ex. <em>Courses</em>, <em>Essence</em>, <em>Restaurant</em>).
+          </li>
+          <li>
+            <strong>Montant (€) :</strong> saisissez un montant positif avec au plus deux décimales, en utilisant une virgule ou un point (ex. <code>12,50</code> ou <code>12.50</code>).
+          </li>
+          <li>
+            <strong>Catégorie :</strong> classez chaque dépense pour suivre la répartition du budget parmi les catégories disponibles :
+            <ul class="pill-list" aria-label="Liste des catégories">
+              <li class="pill">Alimentation</li>
+              <li class="pill">Transport</li>
+              <li class="pill">Hébergement</li>
+              <li class="pill">Sorties</li>
+              <li class="pill">Courses</li>
+              <li class="pill">Autre</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Payé par :</strong> choisissez le participant qui a avancé la somme.
+          </li>
+          <li>
+            <strong>Partagé entre :</strong> cochez les participants concernés par la dépense. Utilisez le bouton <strong>« Tout cocher / Tout décocher »</strong> pour sélectionner ou désélectionner tout le groupe en un clic.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="totals-heading">
+        <h2 id="totals-heading">
+          <span class="step-badge" aria-hidden="true">3</span>
+          Comprendre les totaux et remboursements
+        </h2>
+        <ul class="info-list">
+          <li>
+            <strong>Total global et total par catégorie :</strong> le badge en haut de page indique le montant total dépensé par le groupe, et le récapitulatif par catégorie permet de visualiser la répartition du budget poste par poste.
+          </li>
+          <li>
+            <strong>Soldes par personne :</strong> le tableau affiche pour chaque participant ce qu'il a <strong>Payé</strong>, sa <strong>Part</strong> réelle des dépenses, et son <strong>Solde</strong> (<code>Payé − Part</code>). Un solde <span class="balance-pos">positif en vert</span> signifie qu'on lui doit de l'argent ; un solde <span class="balance-neg">négatif en rouge</span> signifie qu'il doit rembourser.
+          </li>
+          <li>
+            <strong>Qui doit combien à qui :</strong> chaque dépense est divisée équitablement au centime près entre les participants cochés. Lorsqu'un montant ne se divise pas exactement, les centimes restants sont répartis <strong>1 par 1 dans l'ordre des participants</strong> afin que la somme des parts reste exacte. L'application calcule ensuite un <strong>nombre minimal de virements</strong> pour solder tous les comptes.
+          </li>
+        </ul>
+        <div class="callout">
+          <strong>Exemple d'arrondi au centime :</strong> une dépense de <code>10,00 €</code> partagée entre Alice, Bob et Charlie donne <code>3,34 €</code> pour Alice, <code>3,33 €</code> pour Bob et <code>3,33 €</code> pour Charlie (total exact : <code>10,00 €</code>).
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="management-heading">
+        <h2 id="management-heading">
+          <span class="step-badge" aria-hidden="true">4</span>
+          Gérer les participants, la sauvegarde et la réinitialisation
+        </h2>
+        <ul class="info-list">
+          <li>
+            <strong>Supprimer un participant :</strong> cliquez sur <code>×</code> à côté de son prénom. Par sécurité, un participant utilisé dans au moins une dépense (comme payeur ou comme bénéficiaire) ne peut pas être supprimé tant que ces dépenses existent : supprimez d'abord les dépenses concernées dans l'historique.
+          </li>
+          <li>
+            <strong>Sauvegarde automatique et locale :</strong> toutes les modifications sont enregistrées automatiquement dans le navigateur via <code>localStorage</code>. Vos données restent uniquement sur votre appareil et sont conservées si vous fermez ou rechargez l'onglet.
+          </li>
+          <li>
+            <strong>Réinitialiser le groupe :</strong> le bouton <strong>« Tout effacer »</strong> en haut de la page principale supprime tous les participants et toutes les dépenses après une demande de confirmation.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="page-footer">
+      <a href="index.html" class="btn-secondary">← Retour aux dépenses</a>
+    </div>
+  </div>
+</body>
+</html>
