@@ -110,6 +110,18 @@
       gap: 8px;
     }
 
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+    }
+
     .count-pill {
       font-size: 0.8rem;
       font-weight: 600;
@@ -213,8 +225,18 @@
       border-color: var(--border);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: var(--surface-muted);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.84rem;
     }
 
     .btn-danger-ghost {
@@ -589,10 +611,15 @@
         </section>
 
         <section class="card" aria-labelledby="history-heading">
-          <h2 id="history-heading">
-            Dépenses
-            <span class="count-pill" id="expenses-count">0</span>
-          </h2>
+          <div class="card-header">
+            <h2 id="history-heading">
+              Dépenses
+              <span class="count-pill" id="expenses-count">0</span>
+            </h2>
+            <button type="button" class="btn-secondary btn-sm" id="export-csv-btn" disabled>
+              Exporter CSV
+            </button>
+          </div>
           <ul id="expense-list" class="expense-list"></ul>
           <p id="expense-empty" class="hint">Aucune dépense enregistrée.</p>
         </section>
@@ -788,6 +815,60 @@
             b.amountCents - a.amountCents || a.category.localeCompare(b.category, "fr")
         );
     }
+
+    const CSV_DELIMITER = ";";
+    const CSV_LINE_ENDING = "\r\n";
+    const UTF8_BOM = "\uFEFF";
+
+    function formatDateIsoLocal(timestamp) {
+      if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
+        return "";
+      }
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) {
+        return "";
+      }
+      const year = String(date.getFullYear());
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatCentsForCsv(cents) {
+      const sign = cents < 0 ? "-" : "";
+      const abs = Math.abs(cents);
+      const euros = Math.floor(abs / 100);
+      const rem = String(abs % 100).padStart(2, "0");
+      return `${sign}${euros},${rem}`;
+    }
+
+    function escapeCsvCell(value) {
+      const text = String(value ?? "");
+      if (/[;"\r\n]/.test(text)) {
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+      return text;
+    }
+
+    function buildExpensesCsv(members, expenses) {
+      const nameById = new Map(members.map((m) => [m.id, m.name]));
+      const header = ["Date", "Description", "Payeur", "Montant", "Catégorie"]
+        .map(escapeCsvCell)
+        .join(CSV_DELIMITER);
+
+      const rows = expenses.map((expense) => {
+        const date = formatDateIsoLocal(expense.createdAt);
+        const description = expense.description ?? "";
+        const payerName = nameById.get(expense.payerId) ?? "Inconnu";
+        const amount = formatCentsForCsv(expense.amountCents);
+        const category = normalizeCategory(expense.category);
+        return [date, description, payerName, amount, category]
+          .map(escapeCsvCell)
+          .join(CSV_DELIMITER);
+      });
+
+      return `${UTF8_BOM}${[header, ...rows].join(CSV_LINE_ENDING)}${CSV_LINE_ENDING}`;
+    }
     // === PURE_DOMAIN_END ===
 
     // === STATE & STORAGE ===
@@ -874,6 +955,7 @@
       expenseList: document.getElementById("expense-list"),
       expenseEmpty: document.getElementById("expense-empty"),
       expensesCount: document.getElementById("expenses-count"),
+      exportCsvBtn: document.getElementById("export-csv-btn"),
     };
 
     function showError(el, message) {
@@ -1148,6 +1230,7 @@
       elements.expensesCount.textContent = String(state.expenses.length);
       elements.expenseList.replaceChildren();
       elements.expenseEmpty.hidden = state.expenses.length > 0;
+      elements.exportCsvBtn.disabled = state.expenses.length === 0;
 
       const nameById = new Map(state.members.map((m) => [m.id, m.name]));
       const sorted = [...state.expenses].reverse();
@@ -1299,6 +1382,22 @@
       elements.expenseDescription.focus();
       saveState(state);
       renderAll();
+    });
+
+    elements.exportCsvBtn.addEventListener("click", () => {
+      if (state.expenses.length === 0) {
+        return;
+      }
+      const csvContent = buildExpensesCsv(state.members, state.expenses);
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `depenses-${formatDateIsoLocal(Date.now())}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
     });
 
     elements.resetBtn.addEventListener("click", () => {
